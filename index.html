@@ -2413,7 +2413,7 @@
             <p class="section-label">The graveyard</p>
             <h2 class="section-title gmap-title" id="gmapTitle">Plan of Saron Graveyard</h2>
             <p class="gmap-intro">
-              Based on the November 2026 plan. Select a number to see its index entries and available memorial material.
+              Select a plot number to see the names, photographs and inscriptions available for that grave.
             </p>
           </div>
           <ul class="gmap-key" aria-label="Key to the plan">
@@ -4309,7 +4309,7 @@ function registerAnswer(question){
  const full=words(q);
  let found=[];
  if(k){
-  if(!MEMORIALS[k])return 'I cannot place '+k+' on the November plan.';
+  if(!MEMORIALS[k])return 'I cannot find '+k+' on the graveyard plan.';
   found=BURIALS.filter(b=>b.plot===k);
   if(!found.length)return 'There is no individual index entry linked to '+k+'. Select the number on the plan to check the memorial.';
  }else{
