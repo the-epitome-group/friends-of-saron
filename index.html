@@ -4313,7 +4313,8 @@ function registerAnswer(question){
   found=BURIALS.filter(b=>b.plot===k);
   if(!found.length)return 'There is no individual index entry linked to '+k+'. Select the number on the plan to check the memorial.';
  }else{
-  const exact=BURIALS.filter(b=>b.forenames&&(full.includes(words(displayNameNatural(b)))||b.alias&&full.includes(words(b.alias))));
+  const matching=BURIALS.flatMap(b=>b.forenames?[displayNameNatural(b),b.alias].filter(Boolean).map(words).filter(n=>n.trim()&&full.includes(n)).map(n=>({b,n})):[]);
+  const exact=[...new Set(matching.filter(({n})=>!matching.some(o=>o.n.length>n.length&&o.n.includes(n))).map(m=>m.b))];
   found=exact.length?exact:BURIALS.filter(b=>b.surname.length>2&&(full.includes(words(b.surname))||b.alias&&full.includes(words(b.alias.split(' ').pop()))));
   if(!found.length)return /\b(grave|plot|buried|burial|headstone|inscription|memorial|family|ancestor|row|died|interred|resting place)\b/i.test(q)?'Please try the family surname or a plot reference such as B23. I will only give a location shown in the current index.':null;
  }
