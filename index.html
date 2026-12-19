@@ -4207,8 +4207,36 @@ const noteB11 = 'NOTE: Jennie Ascot Evans is not buried in this plot but in Sout
 const namesB11 = ['Jennie Ascot Evans','Jennie Ascott Evans','Jennie Evans','Jenny Evans'];
 MEMORIALS['B-05'].images.unshift({f:'headstone-B-05-20261219.jpg',c:'B-05'});
 MEMORIALS['B-23'].images.push({f:'headstone-B-23.jpg',c:'B-23'});
+// Keep the imported names, readings and counts intact alongside the published corrections.
+const correctedNames = {
+  10029: {forenames:'Elizabeth',surname:'BLEMEY'},
+  10417: {forenames:'Marjorie',surname:'JONES'}
+};
+BURIALS.forEach((b,i)=>{
+  if(correctedNames[b.id])BURIALS[i]={...b,...correctedNames[b.id],sourceEntry:b};
+  if(b.plot==='D-26')BURIALS[i]={...b,photo:'headstone-D-26.jpg'};
+});
+const surveyUpdates = {
+  'B-25':{label:'2 burials'},
+  'B-38':{note:'The headstone is mostly illegible.'},
+  'C-13':{label:'3 burials'},
+  'D-03':{label:'3 burials'},
+  'D-12':{label:'6 burials'},
+  'D-26':{label:'4 burials',note:'The index names four members of the Lloyd family.'}
+};
+for(const [k,change] of Object.entries(surveyUpdates)){
+  SURVEY[k]={...SURVEY[k],...change,sourceSurvey:SURVEY[k]};
+}
+const noteD20='NOTE: Frank Lewis Sharp is not buried here but in Bakersfield, California.';
+const visibleB38='----AEL JONES is visible indicating that a MICHAEL JONES or a RACHAEL JONES are probably buried here.';
+const noteD30='NOTE: GRAVE COVERED WITH SECTIONS OF CONCRETE.\n\nNO INSCRIPTION BUT SIZE OF GRAVE CAPPING SUGGESTS MORE THAN A SINGLE BURIAL HERE.';
+const textD26='D 26\tEAST FACING HEADSTONE.\n\nSWEET BABE\n-\n-IN MEMORY OF\nELIZABETH DAUGHTER OF\nWATKIN & ELIZABETH LLOYD\nOF THIS PLACE WHO DIED FEB 6\n1855 AGED 16 MONTHS.\nALSO OF THOMAS THEIR SON\nWHO DIED JAN. 30th 1865\nAGED 2 YEARS & 4 MONTHS.\nALSO OF EDMUND THEIR SON\nWHO DIED APRIL 11TH 1865\nAGED 18 YEARS.\nALSO OF WATKIN LLOYD SON OF EDM……….\nHIS WIFE WHO DIED MA……..\nAGED 43 YEARS.';
+for(const k of ['D-26','D-30']){
+  MEMORIALS[k]={...MEMORIALS[k],images:[{f:'headstone-'+k+'.jpg',c:k}],text:k==='D-26'?textD26:noteD30};
+}
 const annReading = 'The Welsh inscription dates Ann Evans’s death to 19 October 1904, in keeping with the index. The English translation gives 19 October 1906.';
 const revisedReadings = {
+  'B-38': MEMORIALS['B-38'].text.replace('ILLEGIBLE.', 'MOSTLY ILLEGIBLE.')+'\n\n'+visibleB38,
   'A-08': MEMORIALS['A-08'].text.replace('LLANBAFON', 'LLANFABON'),
   'A-31': 'PARTIALLY LEGIBLE HEADSTONE',
   'A-48': MEMORIALS['A-48'].text.split('TRANSLATION:')[0] + `TRANSLATION:
@@ -4240,7 +4268,11 @@ function surveyText(k){
   const s=SURVEY[k];
   if(!s)return '';
   const note=surveyNote(k);
-  return 'Survey: '+s.label+'.'+(note?' '+note:'')+(k==='A-08'?'\nAdditional interment: '+intermentA08:k==='A-48'?'\n'+annReading:k==='B-11'?'\n'+noteB11:k==='B-05'?'\nTwo photographs are available.':k==='B-23'?'\nA photograph is available.':'');
+  const extra={'A-08':'Additional interment: '+intermentA08,'A-48':annReading,'B-11':noteB11,
+    'B-05':'Two photographs are available.','B-23':'A photograph is available.',
+    'B-38':visibleB38,'D-20':noteD20,'D-26':'A photograph and memorial transcription are available.',
+    'D-30':noteD30}[k];
+  return 'Survey: '+s.label+'.'+(note?' '+note:'')+(extra?'\n'+extra:'');
 }
 function plotLink(k,label,cls='plot-read'){
   return '<button type="button" class="'+cls+'" data-plot="'+k+'" onclick="openBio(this.dataset.plot)">'+label+'</button>';
@@ -4252,6 +4284,7 @@ function plotSummary(k){
     (surveyNote(k)?'<p>'+escHtml(surveyNote(k))+'</p>':'')+'</div>';
 }
 function plotTitle(k){
+  if(k==='B-38')return 'Mostly illegible inscription';
   if(k==='D-04')return 'Philip P…';
   if(k==='A-50')return 'W M · 1856';
   if(k==='F-13')return 'Partly legible inscription';
@@ -4396,7 +4429,8 @@ function renderRecord(b){
  const group=others.length?'<h3 class="modal__bio-title">'+(b.stoneOnly?'Index entries at ':'Also indexed at ')+b.plot+'</h3><div class="kin">'+others.map(x=>'<button type="button" onclick="openBio('+x.id+')">'+escHtml(displayNameNatural(x))+' · '+burialYears(x)+'</button>').join('')+'</div>':'';
  section.innerHTML=(b.plot?plotSummary(b.plot):'')+linkedMemorial(b,info)+info(b.original?'Memorial reading':'Index details',b.details)+(b.original?info('Original index entry',displayNameNatural(b.original)+' · '+b.original.details):'')+info('Notes from the index',note)+group+
  (b.plot==='A-08'?info('Additional interment',intermentA08):'')+
- (b.memorial?'':b.separate?info('Memorial','The photograph filed under this plot does not independently identify this person.'):m?.held?(ref?'':info('Memorial','No confirmed inscription is linked to this entry.')):b.plot==='B-23'?'<details><summary>Original field note</summary>'+info('Field note',m.text)+'</details>':info('Memorial transcription',readingFor(b.plot)))+
+ (b.memorial?'':b.separate?info('Memorial','The photograph filed under this plot does not independently identify this person.'):m?.held?(ref?'':info('Memorial','No confirmed inscription is linked to this entry.')):b.plot==='B-23'?'<details><summary>Original field note</summary>'+info('Field note',m.text)+'</details>':b.plot==='D-30'?info('Memorial',noteD30):info('Memorial transcription',readingFor(b.plot)))+
+ (b.plot==='D-20'?'<p class="record-body">'+escHtml(noteD20)+'</p>':'')+
  (b.plot==='B-11'?'<p class="record-body">'+escHtml(noteB11)+'</p>':'')+
  (b.plot==='A-48'?info('Date on the stone',annReading):'')+
  (m&&!b.memorial&&!ref&&!m.held&&!m.text?info('Memorial','No transcription is linked to this plot.'):'')+ref;
@@ -4419,6 +4453,9 @@ function registerAnswer(question){
  const k=ref?plotKey(ref[1].toUpperCase(),Number(ref[2])):null;
  const words=t=>(' '+t.toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim()+' ');
  const full=words(q);
+ if((!k||k==='D-20') && /\bfrank (?:lewis )?sharp\b/.test(full))return 'Memorial at D-20 · '+noteD20;
+ if(!k && /\b(?:michael|rachael|ael) jones\b/.test(full))return 'Plot B-38 · '+readingFor('B-38');
+ if((k==='D-26'||k==='B-38')&&/\b(inscription|transcription|reading|says?|reads?)\b/.test(q))return 'Plot '+k+' · '+surveyText(k).split('\n')[0]+'\n'+readingFor(k);
  if((!k||k==='B-11') && /\bjenn(?:ie|y|e) (?:ascott? )?evans\b/.test(full))return 'Memorial at B-11 · '+noteB11;
  if(!k && (matchesInterment(q)||/\bmay (?:gwendoline )?collier\b/.test(q)||q==='collier'))return 'Plot A-08 · '+intermentA08;
  let found=[];
@@ -4437,6 +4474,7 @@ function registerAnswer(question){
  if(year&&!k)found=found.filter(b=>String(b.died)===year[0]);
  if(!found.length)return 'I found no exact year match. Please check the entries by surname.';
  const notes=[];
+ if(!k&&found.slice(0,10).some(b=>b.id===10766))notes.push('D-20: '+noteD20);
  if(!k&&found.slice(0,10).some(b=>b.id===10203))notes.push('B-11: '+noteB11);
  if(!k&&q==='thomas')notes.push('A-08: '+intermentA08);
  if(!k&&found.some(b=>b.plot==='A-48'&&b.forenames==='Ann'))notes.push(annReading);
@@ -4461,6 +4499,9 @@ function renderStartResults(v){
   const includeMay=matchesInterment(q)||/^(?:collier|gwendoline|2009)$/i.test(q);
   const mayCard=includeMay?plotLink('A-08','May Gwendoline Collier née Thomas · 2009<span>Plot A-08 · Interment of ashes ›</span>','plot-search'):'';
   if(includeMay&&!list.length){box.innerHTML=mayCard;return;}
+  if(/^(?:michael|rachael|-*ael) jones$/i.test(q)){
+    box.innerHTML=plotLink('B-38','Plot B-38 · Mostly illegible inscription<span>Possible reading · View plot details ›</span>','plot-search');return;
+  }
   if(!list.length && MEMORIALS[queryPlot(q)]){
     box.innerHTML='';plotResults(queryPlot(q));return;
   }
