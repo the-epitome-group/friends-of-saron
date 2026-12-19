@@ -4203,6 +4203,10 @@ const SURVEY = {"A-01":{"label":"3 burials","note":""},"A-02":{"label":"4 burial
 // Corrections supplied by Friends of Saron, 19 December 2026.
 // Keep the imported transcriptions, index entries and survey totals separate.
 const intermentA08 = 'The ashes of May Gwendoline Collier née Thomas, died 23 Jan 2009, daughter of David James Thomas and Rose Ann Thomas, were interred in this plot.';
+const noteB11 = 'NOTE: Jennie Ascot Evans is not buried in this plot but in South Africa.';
+const namesB11 = ['Jennie Ascot Evans','Jennie Ascott Evans','Jennie Evans','Jenny Evans'];
+MEMORIALS['B-05'].images.unshift({f:'headstone-B-05-20261219.jpg',c:'B-05'});
+MEMORIALS['B-23'].images.push({f:'headstone-B-23.jpg',c:'B-23'});
 const annReading = 'The Welsh inscription dates Ann Evans’s death to 19 October 1904, in keeping with the index. The English translation gives 19 October 1906.';
 const revisedReadings = {
   'A-08': MEMORIALS['A-08'].text.replace('LLANBAFON', 'LLANFABON'),
@@ -4236,7 +4240,7 @@ function surveyText(k){
   const s=SURVEY[k];
   if(!s)return '';
   const note=surveyNote(k);
-  return 'Survey: '+s.label+'.'+(note?' '+note:'')+(k==='A-08'?'\nAdditional interment: '+intermentA08:k==='A-48'?'\n'+annReading:'');
+  return 'Survey: '+s.label+'.'+(note?' '+note:'')+(k==='A-08'?'\nAdditional interment: '+intermentA08:k==='A-48'?'\n'+annReading:k==='B-11'?'\n'+noteB11:k==='B-05'?'\nTwo photographs are available.':k==='B-23'?'\nA photograph is available.':'');
 }
 function plotLink(k,label,cls='plot-read'){
   return '<button type="button" class="'+cls+'" data-plot="'+k+'" onclick="openBio(this.dataset.plot)">'+label+'</button>';
@@ -4343,6 +4347,7 @@ let userSorted = false;
 // happens to mention a Jones.  Lower number = closer match.
 const MATCH_NAME = 1, MATCH_DETAIL = 2, MATCH_MENTION = 3;
 function matchRank(b, q){
+  if(b.id===10203 && namesB11.some(name=>name.toLowerCase().includes(q)))return -2;
   if(b.alias&&b.alias.toLowerCase().includes(q))return -2;
   if((b.surname+" "+b.forenames).toLowerCase()===q || (b.forenames+" "+b.surname).toLowerCase()===q || b.plot===queryPlot(q)) return -2;
   if((b.forenames+" "+b.surname).toLowerCase().includes(q))return -1;
@@ -4392,6 +4397,7 @@ function renderRecord(b){
  section.innerHTML=(b.plot?plotSummary(b.plot):'')+linkedMemorial(b,info)+info(b.original?'Memorial reading':'Index details',b.details)+(b.original?info('Original index entry',displayNameNatural(b.original)+' · '+b.original.details):'')+info('Notes from the index',note)+group+
  (b.plot==='A-08'?info('Additional interment',intermentA08):'')+
  (b.memorial?'':b.separate?info('Memorial','The photograph filed under this plot does not independently identify this person.'):m?.held?(ref?'':info('Memorial','No confirmed inscription is linked to this entry.')):b.plot==='B-23'?'<details><summary>Original field note</summary>'+info('Field note',m.text)+'</details>':info('Memorial transcription',readingFor(b.plot)))+
+ (b.plot==='B-11'?'<p class="record-body">'+escHtml(noteB11)+'</p>':'')+
  (b.plot==='A-48'?info('Date on the stone',annReading):'')+
  (m&&!b.memorial&&!ref&&!m.held&&!m.text?info('Memorial','No transcription is linked to this plot.'):'')+ref;
  for(const para of section.querySelectorAll('.record-body'))if(para.textContent===m?.text&&['B-27','B-16','C-19','B-37'].includes(b.plot))para.classList.add('columns');
@@ -4413,6 +4419,7 @@ function registerAnswer(question){
  const k=ref?plotKey(ref[1].toUpperCase(),Number(ref[2])):null;
  const words=t=>(' '+t.toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim()+' ');
  const full=words(q);
+ if((!k||k==='B-11') && /\bjenn(?:ie|y|e) (?:ascott? )?evans\b/.test(full))return 'Memorial at B-11 · '+noteB11;
  if(!k && (matchesInterment(q)||/\bmay (?:gwendoline )?collier\b/.test(q)||q==='collier'))return 'Plot A-08 · '+intermentA08;
  let found=[];
  if(k){
@@ -4430,6 +4437,7 @@ function registerAnswer(question){
  if(year&&!k)found=found.filter(b=>String(b.died)===year[0]);
  if(!found.length)return 'I found no exact year match. Please check the entries by surname.';
  const notes=[];
+ if(!k&&found.slice(0,10).some(b=>b.id===10203))notes.push('B-11: '+noteB11);
  if(!k&&q==='thomas')notes.push('A-08: '+intermentA08);
  if(!k&&found.some(b=>b.plot==='A-48'&&b.forenames==='Ann'))notes.push(annReading);
  return (k?'Plot '+k+' · '+surveyText(k)+'\nIndex entries':'Current burial index')+':\n'+found.slice(0,10).map(b=>displayNameNatural(b)+' · '+(b.plot||'no single plot confirmed')+(b.details?' · '+b.details:'')+(b.note?'\n'+b.note:'')).join('\n\n')+(found.length>10?'\n\nThere are '+found.length+' entries. Please add a forename or year.':'')+(notes.length?'\n\nRecord check: '+notes.join('\n'):'');
@@ -4576,6 +4584,7 @@ function filterBurials(){
   filteredBurials = BURIALS.filter(b=>{
     if(queryPlot(q))return b.plot===queryPlot(q);
     if(q && !(
+      (b.id===10203 && namesB11.some(name=>name.toLowerCase().includes(q))) ||
       (b.memorial && evidence[b.memorial]?.text.toLowerCase().includes(q)) ||
       (b.alias||"").toLowerCase().includes(q) || (b.alias||"").toLowerCase().split(" ").includes(q) ||
       (b.surname+" "+b.forenames).toLowerCase().includes(q) ||
