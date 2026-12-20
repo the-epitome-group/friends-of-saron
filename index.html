@@ -4219,7 +4219,7 @@ for(const [k,text] of Object.entries(rowEReadings)){
   MEMORIALS[k]={...MEMORIALS[k],text,images:[{f:'headstone-'+k+'.jpg',c:k}]};
 }
 // Apply corrections to the displayed register only, keeping the source index intact.
-const withdrawnEntries=new Set([10468,10149,10190,10064]);
+const withdrawnEntries=new Set([10468,10149,10190,10064,10802]);
 BURIALS.splice(0,BURIALS.length,...sourceIndex.filter(b=>!withdrawnEntries.has(b.id)));
 const noteG07='NOTE: Evan J. WILLIAMS is not buried here but in South Africa where he died during service in the 2nd Boer War';
 const noteG09="G 09 Large stone ledger aligned with path from entrance gate\n\nThis large slab obviously had an important function.\nIt seems likely that it covers one or more burials in the plot beneath.\nIt could, in addition, have been the base for a chest tomb. The disassembled components of the tomb of Saron’s first minister Rev David Thomas (d.06/10/1843) were discovered nearby and were erected on the adjacent plot G 08. This could have been an error.\nReference to the tythe map (produced after 1838) suggests that the positions of one or both of plots G 08 and G 09 may originally have been within the first Saron chapel building. Following the death of Rev Thomas the Welsh journal Diwygiwr (Reformer) published the following on page 29 of the 01 November 1843 edition:-\n“As the last sign of respect that could be shown to his mortal part, the church insisted on making a grave for him in the oratory, in Troedyrhiw chapel.”";
@@ -4228,10 +4228,25 @@ const readingF22="F 22\tEAST FACING HEADSTONE.\n\n\nER COF ANNWYL\nAM\nANN EVANS
 for(const k of ['F-22','G-17','G-19']){
   MEMORIALS[k]={text:k==='F-22'?readingF22:'',images:[{f:'headstone-'+k+'.jpg',c:k}]};
 }
-// The additional memorial name does not change the original index or survey total.
+// Readings supplied on 20 December. Retain the original wording and headings.
+const suppliedGH={
+  'G-24':"G 24     EAST FACING HEADSTONE.\n\nILLEGIBLE.",
+  'H-19':"H 19\tEAST FACING HEADSTONE.\nER SERCOUS COF AM\nMARGARET GWENDOLEN\nANNWYL BRIOD\nBRINLEY EVANS\nI HAWTHORN COTTAGES TROEDYRHIW.\nYR HON A HUNODD YN YR IESU\nION, 19 1933 YN 42 MLWYDD OED.\n“ATTAT TI, O ARGLWYDD Y DYRCHAFAF\nFY ENAID”\n\nTRANSLATION:\n\nIN AFFECTIONATE MEMORY OF\nMARGARET GWENDOLEN\nDEAR WIFE OF\nBRYNLEY EVANS\n1 HAWTHORN COTTAGES TROEDYRHIW.\nWHO DIED IN CHRIST\nJAN, 19 1933 AT 42 YEARS OLD.\n“TO YOU DEAR LORD I LIFT\nMY SOUL”\n",
+  'H-20':"Probable H 20\nMartha Hughes\n\nDisplaced headstone/ledger discovered near H 19 (Margaret Gwendolen Evans).\n\nIN MEMORY OF\nMARTHA HUGHES OF THIS PARISH \nDIED SEPT. 27TH 1842, AGED 57\nYEARS\n\n\n\n\n",
+  'H-21':"H 21\tEAST FACING HEADSTONE.\nIN THE MIDST OF LIFE WE ARE IN DEATH.\n\nIN MEMORY OF\n\nMARGARET\nWIFE OF WILLIAM PRITCHARD\nOF CEFN FOREST IN THIS PARISH\nDIED FEBRUARY 25TH 1845\nAGED 23 YEARS.\nALSO OF\nTHE AFORESAID WILLIAM PRITCHARD\nDIED JUNE 29TH 1885\nAGED 74 YEARS.\nYMWELYDD PWYLLA! – PAID A SATHRU BEDD\nDYMCARWR PUR-DIWYDRWYDD SELIAI’ I FOES,-\nPENTEULU HOFF,- CYM Y DOG HAWDDC AR WEDD,\nDINESVDD BYD, - A’R GWIR YN NOD DRWY’I OES.\n\nTRANSLATION:\n\nVISITOR TAKE CARE! – DON’T STEP ON GRAVE\nOF PHILANTHROPIST, PURE DILIGENCE WAS HIS LIFE,\nDEAR HEAD OF FAMILY, – AMIABLE NEIGHBOUR,\nWORLD CITIZEN, - WITH TRUTH HIS LIFES AIM.\n",
+};
+const noteH20='NOTE: The headstone found at this location is currently mislaid (Dec 2026).';
+for(const [k,text] of Object.entries(suppliedGH)){
+  MEMORIALS[k]={text,images:[{f:'headstone-'+k+'.jpg',c:k}],sourceMemorial:MEMORIALS[k]};
+}
+// The additional memorial names do not change the original index or survey totals.
+BURIALS.push({id:200801,forenames:'',surname:'Unknown',details:'d. 1928',note:'',location:'H 01',plot:'H-01',row:'H',born:null,died:1928,age:null,occupation:'',photo:'headstone-H-01.jpg',additional:true});
+BURIALS.push({id:200807,forenames:'Infant',surname:'JONES',details:'',note:'',location:'H 07',plot:'H-07',row:'H',born:null,died:null,age:null,occupation:'',photo:'headstone-H-07.jpg',additional:true});
 BURIALS.push({id:200714,forenames:'Elizabeth Ann',surname:'MORGAN',details:'d. 1951',note:'',location:'G 14',plot:'G-14',row:'G',born:null,died:1951,age:null,occupation:'',memorial:'G-13',additional:true});
 BURIALS.push({id:20016,forenames:'Infant',surname:'EVANS',details:'',note:'',location:'E 16',plot:'E-16',row:'E',born:null,died:null,age:null,occupation:'',photo:'headstone-E-16.jpg',additional:true});
 const correctedNames = {
+  10313: {forenames:'Jane Lloyd'},
+  10713: {forenames:'William'},
   10228: {forenames:'Ellen'},
   10596: {plot:'E-15',location:'E 15'},
   10029: {forenames:'Elizabeth',surname:'BLEMEY'},
@@ -4240,9 +4255,11 @@ const correctedNames = {
 BURIALS.forEach((b,i)=>{
   if(correctedNames[b.id])BURIALS[i]={...b,...correctedNames[b.id],sourceEntry:b};
   const k=BURIALS[i].plot;
-  if(k==='D-26'||k==='F-22'||rowEReadings[k])BURIALS[i]={...BURIALS[i],photo:'headstone-'+k+'.jpg'};
+  if(k==='D-26'||k==='F-22'||rowEReadings[k]||suppliedGH[k])BURIALS[i]={...BURIALS[i],photo:'headstone-'+k+'.jpg'};
 });
 const surveyUpdates = {
+  'H-14':{note:'The index refers to Rebecca under both Johnson and Thomas because she was married twice.'},
+  'H-19':{note:''},
   'F-08':{note:''},
   'F-12':{note:'The memorial names the Harris family.'},
   'F-19':{label:'4 burials'},
@@ -4310,7 +4327,8 @@ function surveyText(k){
     'G-15':'Also named on the memorial: '+infantG15,'G-17':illegibleG,'G-19':illegibleG,
     'B-05':'Two photographs are available.','B-23':'A photograph is available.',
     'B-38':visibleB38,'D-20':noteD20,'D-26':'A photograph and memorial transcription are available.',
-    'D-30':noteD30}[k] || (rowEReadings[k]?'A photograph and memorial transcription are available.':'');
+    'G-24':suppliedGH['G-24'],'H-20':noteH20,
+    'D-30':noteD30}[k] || (rowEReadings[k]||suppliedGH[k]?'A photograph and memorial transcription are available.':'');
   return 'Survey: '+s.label+'.'+(note?' '+note:'')+(extra?'\n'+extra:'');
 }
 function plotLink(k,label,cls='plot-read'){
@@ -4467,11 +4485,12 @@ function renderRecord(b){
  const ref=b.stoneOnly?linkedPlotFiles(b.plot,info):'';
  const others=b.plot?BURIALS.filter(x=>x.plot===b.plot&&x.id!==b.id):[];
  const note=b.stoneOnly?'':b.note;
- const groupTitle=['E-16','G-14'].includes(b.plot)?(b.stoneOnly?'Names at ':'Also recorded at '):(b.stoneOnly?'Index entries at ':'Also indexed at ');
+ const groupTitle=['E-16','G-14','H-01','H-07'].includes(b.plot)?(b.stoneOnly?'Names at ':'Also recorded at '):(b.stoneOnly?'Index entries at ':'Also indexed at ');
  const group=others.length?'<h3 class="modal__bio-title">'+groupTitle+b.plot+'</h3><div class="kin">'+others.map(x=>'<button type="button" onclick="openBio('+x.id+')">'+escHtml(displayNameNatural(x))+' · '+burialYears(x)+'</button>').join('')+'</div>':'';
- section.innerHTML=(b.plot?plotSummary(b.plot):'')+linkedMemorial(b,info)+info(b.original?'Memorial reading':'Index details',b.details)+(b.original?info('Original index entry',displayNameNatural(b.original)+' · '+b.original.details):'')+info('Notes from the index',note)+group+
+ section.innerHTML=(b.plot?plotSummary(b.plot):'')+linkedMemorial(b,info)+info(b.original?'Memorial reading':b.id===200801?'Memorial details':'Index details',b.details)+(b.original?info('Original index entry',displayNameNatural(b.original)+' · '+b.original.details):'')+info('Notes from the index',note)+group+
  (b.plot==='A-08'?info('Additional interment',intermentA08):'')+
  (b.plot==='G-09'?info('Note',noteG09):b.memorial?'':b.separate?info('Memorial','The photograph filed under this plot does not independently identify this person.'):m?.held?(ref?'':info('Memorial','No confirmed inscription is linked to this entry.')):b.plot==='B-23'?'<details><summary>Original field note</summary>'+info('Field note',m.text)+'</details>':b.plot==='D-30'?info('Memorial',noteD30):info('Memorial transcription',readingFor(b.plot)))+
+ (b.plot==='H-20'?'<p class="record-body">'+escHtml(noteH20)+'</p>':'')+
  (b.plot==='G-07'?'<p class="record-body">'+escHtml(noteG07)+'</p>':'')+
  (b.plot==='D-20'?'<p class="record-body">'+escHtml(noteD20)+'</p>':'')+
  (b.plot==='B-11'?'<p class="record-body">'+escHtml(noteB11)+'</p>':'')+
@@ -4500,6 +4519,7 @@ function registerAnswer(question){
  if(!k&&/\b(?:large stone ledger|stone ledger|ledger slab)\b/.test(full))return 'Plot G-09 · '+noteG09;
  if(!k&&/\b(?:evan j williams|boer war)\b/.test(full))return 'Memorial at G-07 · '+noteG07;
  if(!k&&/\b(?:infant davies|davies infant)\b/.test(full))return 'Plot G-15 · '+surveyText('G-15');
+ if(suppliedGH[k]&&/\b(inscription|transcription|reading|says?|reads?)\b/.test(q))return 'Plot '+k+' · Survey: '+SURVEY[k].label+'.\n'+readingFor(k)+(k==='H-20'?'\n'+noteH20:'');
  if((k==='G-14'||k==='G-15')&&/\b(inscription|transcription|reading|says?|reads?)\b/.test(q))return 'Plot '+k+' · '+surveyText(k)+'\n'+evidence[k==='G-14'?'G-13':'G-14'].text;
  if((rowEReadings[k]||k==='F-22'||k==='G-07')&&/\b(inscription|transcription|reading|says?|reads?)\b/.test(q))return 'Plot '+k+' · '+surveyText(k).split('\n')[0]+'\n'+readingFor(k)+(k==='G-07'?'\n'+noteG07:'');
  if((!k||k==='D-20') && /\bfrank (?:lewis )?sharp\b/.test(full))return 'Memorial at D-20 · '+noteD20;
@@ -4523,6 +4543,8 @@ function registerAnswer(question){
  if(year&&!k)found=found.filter(b=>String(b.died)===year[0]);
  if(!found.length)return 'I found no exact year match. Please check the entries by surname.';
  const notes=[];
+ if(!k&&found.some(b=>b.plot==='H-20')&&/\bmartha hughes\b/.test(full))notes.push('H-20: '+noteH20);
+ if(!k&&found.some(b=>b.plot==='H-14')&&/\brebecca\b/.test(full))notes.push('H-14: '+surveyNote('H-14'));
  if(!k&&found.slice(0,10).some(b=>b.id===10910))notes.push('G-07: '+noteG07);
  if(!k&&found.slice(0,10).some(b=>b.id===10766))notes.push('D-20: '+noteD20);
  if(!k&&found.slice(0,10).some(b=>b.id===10203))notes.push('B-11: '+noteB11);
@@ -5139,7 +5161,7 @@ function gmapSelect(k,opts){
   if(SURVEY[k])html+=plotLink(k,'Survey: '+SURVEY[k].label+' · View plot ›');
   if(k==='A-08')html+=plotLink(k,'May Gwendoline Collier · Ashes · d. 2009');
   if(people.length){
-    html+='<p class="plot-names">'+(['E-16','G-14'].includes(k)?'Names on the memorial':'Index entries')+'</p><ul class="gmap__pop-list">'+people.map(b=>
+    html+='<p class="plot-names">'+(['E-16','G-14','H-01','H-07'].includes(k)?'Names on the memorial':'Index entries')+'</p><ul class="gmap__pop-list">'+people.map(b=>
       '<li><button type="button" onclick="openBio('+b.id+')"><span class="gmap__pop-name">'+displayNameNatural(b)+'</span>'
       +'<span class="gmap__pop-meta">'+burialYears(b)+(p.more?' &middot; '+b.plot:'')+'</span></button></li>').join("")+'</ul>';
   } else {
