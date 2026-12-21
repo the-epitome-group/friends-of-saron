@@ -4230,6 +4230,7 @@ for(const k of ['F-22','G-17','G-19']){
 }
 // Readings supplied on 20 December. Retain the original wording and headings.
 const suppliedGH={
+  'I-33':"I 33\tGRAVE WITH INSCRIBED KERBS.\nINSCRIPTION ON WEST FACING KERB:\nTHOMAS\n\nINSCRIPTION ON SOUTH FACING KERB:\nER SERCHUS AM\nDAVID HENRY ANNWYL BRIOD CATHERINE THOMAS\n3 WYNDHAM ST. TROEDYRHIW\n                                                             \t             BU FARW MAI 9 1938 YN, 63 MLWYDD OED.\n\nINSCRIPTION ON EAST FACING KERB:\nGWYN EU BYD Y TANGNEFEDDW YP\nCANYS HWYA ELWIR YN BLANT I DDUW.\n\nTRANSLATION:                                                                                                                    \n\nINSCRIPTION ON WEST FACING KERBS:\nTHOMAS\n\nINSCRIPTION ON SOUTH FACING KERB:\nIN MEMORY OF\nDAVID HENRY DEAR HUSBAND OF CATHERINE THOMAS\n3 WYNDHAM ST. TROEDYRHIW\n                                                                                              WHO DIED MAY 9 1938, AT 63 YEARS OLD.\n\nINSCRIPTION ON THE EAST FACING KERB:\n\nBLESSED ARE THE PEACEMAKERS\nFOR THEY WILL BE CALLED THE CHILDREN OF GOD.\n\n",
   'H-22':"H 22\tINSCRIBED COFFIN SHAPED LEDGER.\nSACRED\nTO THE MEMORY OF\nMARIA AGNES\nDAUGHTER OF\nJOHN & MARGARET ELLEN\nEVANS\nDIED OCT 21 1878 AGED\n1 YEAR & 4 MONTHS.\nBOAST NOT ANOTHER DAY\nNOR CALL TOMORROW THINE\nTHOU MIGHST BE SNATCHED AWAY\nBY SUDDEN DEATH LIKE MINE.",
   'H-23':"H 23\tEAST FACING HEADSTONE.\nER \nANWYL COF AM\n-MAY-\nMERCH JOHN A LUCY OWEN, TROEDYRHIW,\nYR HON A FU FARW CHWEF, 28, 1914,\nYN 5 MLWYDD AC MIS ARDDEG OED.\n“GADEWCH I BLANT BYCHAIN DDYFOD ATTAF FI”\nHEFYD AM LUCY HANNAH,\nANNWYL BRIOD JOHN OWEN\nYR HON A HUNNODD YN YR IESU MEH. 3, 1953,\nYN 66 MLWYDD OED.\nHYN A ALLODD HON, HI A’I GWNAETH.\nHEFYD JOHN OWEN\nANNWYL BRIOD YR UCHOD\nBU FARW MAI 3 1960 YN 81 MLWYDD OED.\n\nTRANSLATION:\n\nIN\nDEAR MEMORY OF\n-MAY-\nDAUGHTER OF JOHN AND LUCY OWEN, TROEDYRHIW,\nSHE DIED FEB, 28, 1914,\nAT 5 YEARS AND 11 MONTHS OLD.\n“SUFFER LITTLE CHILDREN TO COME UNTO ME”\nALSO OF LUCY HANNAH,\nDEAR WIFE OF JOHN OWEN\nWHO DIED IN CHRIST JUNE 3, 1953,\nAT 66 YEARS OLD.\nWHAT SHE COULD DO SHE DID\nALSO JOHN OWEN\nLOVING HUSBAND OF THE ABOVE\nWHO DIED MAY 3 1960 AT 81 YEARS OLD.\n",
   'H-24':"H 24\tEAST FACING HEADSTONE. PARTIALLY LEGIBLE.\n\n……………………………………..\n……………..     DAUGHTER OF\n    …………….  AND ……… MAZEY\nOF THIS PARISH WHO DIED APRIL\n            …… ……… AGED  …. AND …  MONTHS.\nALSO THOMAS MAZEY WHO DIED \n              JULY …..  18… AGED ….  YEARS\nALSO ……… HIS WIFE WHO DIED\n……..    …     18…. AGED ….. YEARS.\n",
@@ -4250,11 +4251,16 @@ for(const [k,text] of Object.entries(suppliedGH)){
   MEMORIALS[k]={text,images:[{f:'headstone-'+k+'.jpg',c:k}],sourceMemorial:MEMORIALS[k]};
 }
 // The additional memorial names do not change the original index or survey totals.
+for(const n of [22,37]){
+  // Only I-37 gives the infant's death year in the existing reading.
+  BURIALS.push({id:200900+n,forenames:'Infant',surname:'MORGAN',details:'',note:'',location:'I '+n,plot:'I-'+n,row:'I',born:null,died:n===37?1843:null,age:null,occupation:'',photo:'headstone-I-'+n+'.jpg',additional:true});
+}
 BURIALS.push({id:200801,forenames:'',surname:'Unknown',details:'d. 1928',note:'',location:'H 01',plot:'H-01',row:'H',born:null,died:1928,age:null,occupation:'',photo:'headstone-H-01.jpg',additional:true});
 BURIALS.push({id:200807,forenames:'Infant',surname:'JONES',details:'',note:'',location:'H 07',plot:'H-07',row:'H',born:null,died:null,age:null,occupation:'',photo:'headstone-H-07.jpg',additional:true});
 BURIALS.push({id:200714,forenames:'Elizabeth Ann',surname:'MORGAN',details:'d. 1951',note:'',location:'G 14',plot:'G-14',row:'G',born:null,died:1951,age:null,occupation:'',memorial:'G-13',additional:true});
 BURIALS.push({id:20016,forenames:'Infant',surname:'EVANS',details:'',note:'',location:'E 16',plot:'E-16',row:'E',born:null,died:null,age:null,occupation:'',photo:'headstone-E-16.jpg',additional:true});
 const correctedNames = {
+  10125: {plot:'I-39',location:'I 39',died:1930,details:'d. 1930',age:null,photo:'headstone-I-39.jpg',memorial:null,separate:false,additional:true,alias:'Isaac B Davies'},
   10313: {forenames:'Jane Lloyd'},
   10713: {forenames:'William'},
   10228: {forenames:'Ellen'},
@@ -4268,6 +4274,9 @@ BURIALS.forEach((b,i)=>{
   if(k==='D-26'||k==='F-22'||rowEReadings[k]||suppliedGH[k])BURIALS[i]={...BURIALS[i],photo:'headstone-'+k+'.jpg'};
 });
 const surveyUpdates = {
+  'I-22':{label:'5 burials'},
+  'I-38':{note:''},
+  'I-39':{note:''},
   'H-14':{note:'The index refers to Rebecca under both Johnson and Thomas because she was married twice.'},
   'H-19':{note:''},
   'F-08':{note:''},
@@ -4347,7 +4356,7 @@ function plotLink(k,label,cls='plot-read'){
 function plotSummary(k){
   const s=SURVEY[k], n=BURIALS.filter(b=>b.plot===k&&!b.additional).length;
   const count=n===0?'No separate index entry':n===1?'1 index entry':n+' index entries';
-  return '<div class="plot-facts"><strong>Survey: '+escHtml(s.label)+'</strong> · '+count+
+  return '<div class="plot-facts"><strong>Survey: '+escHtml(s.label)+'</strong>'+(k==='I-38'?'':' · '+count)+
     (surveyNote(k)?'<p>'+escHtml(surveyNote(k))+'</p>':'')+'</div>';
 }
 function plotTitle(k){
@@ -4481,11 +4490,11 @@ function queryPlot(q){
  return m?plotKey(m[1].toUpperCase(),Number(m[2])):null;
 }
 function linkedMemorial(b,info){
- if(!b.memorial)return b.plot==='I-39'?'<div class="kin"><button onclick="openBio(10125)">Also named here: Isaac B. Davies · indexed at I-38</button></div>':'';
- const k=b.memorial, sameRow=k[0]==='G';
- const photo=sameRow?'images/register-20261215/linked/'+k+'.jpg':'images/register-20261215/headstone-I-39.jpg';
- const description=b.id===200714?'Elizabeth Ann MORGAN · died 1951':sameRow?'This memorial names '+displayNameNatural(b)+'. The register uses the current index for the plot position.':'Isaac B. Davies is named on the memorial at I-39. The index records his plot as I-38.';
- return info('Memorial',description)+'<img loading="lazy" style="display:block;max-width:100%;max-height:55vh;margin:1rem auto" src="'+photo+'" alt="Memorial naming '+escHtml(displayNameNatural(b))+'">'+info('Original transcription',sameRow?evidence[k].text:MEMORIALS[k].text);
+ if(!b.memorial)return '';
+ const k=b.memorial;
+ const photo='images/register-20261215/linked/'+k+'.jpg';
+ const description=b.id===200714?'Elizabeth Ann MORGAN · died 1951':'This memorial names '+displayNameNatural(b)+'. The register uses the current index for the plot position.';
+ return info('Memorial',description)+'<img loading="lazy" style="display:block;max-width:100%;max-height:55vh;margin:1rem auto" src="'+photo+'" alt="Memorial naming '+escHtml(displayNameNatural(b))+'">'+info('Original transcription',evidence[k].text);
 }
 function renderRecord(b){
  const m=MEMORIALS[b.plot], section=document.getElementById('modalBioSection');
@@ -4495,9 +4504,9 @@ function renderRecord(b){
  const ref=b.stoneOnly?linkedPlotFiles(b.plot,info):'';
  const others=b.plot?BURIALS.filter(x=>x.plot===b.plot&&x.id!==b.id):[];
  const note=b.stoneOnly?'':b.note;
- const groupTitle=['E-16','G-14','H-01','H-07'].includes(b.plot)?(b.stoneOnly?'Names at ':'Also recorded at '):(b.stoneOnly?'Index entries at ':'Also indexed at ');
+ const groupTitle=['E-16','G-14','H-01','H-07','I-22','I-37','I-39'].includes(b.plot)?(b.stoneOnly?'Names at ':'Also recorded at '):(b.stoneOnly?'Index entries at ':'Also indexed at ');
  const group=others.length?'<h3 class="modal__bio-title">'+groupTitle+b.plot+'</h3><div class="kin">'+others.map(x=>'<button type="button" onclick="openBio('+x.id+')">'+escHtml(displayNameNatural(x))+' · '+burialYears(x)+'</button>').join('')+'</div>':'';
- section.innerHTML=(b.plot?plotSummary(b.plot):'')+linkedMemorial(b,info)+info(b.original?'Memorial reading':b.id===200801?'Memorial details':'Index details',b.details)+(b.original?info('Original index entry',displayNameNatural(b.original)+' · '+b.original.details):'')+info('Notes from the index',note)+group+
+ section.innerHTML=(b.plot?plotSummary(b.plot):'')+linkedMemorial(b,info)+info(b.original?'Memorial reading':b.id===200801||b.id===10125?'Memorial details':'Index details',b.details)+(b.original?info('Original index entry',displayNameNatural(b.original)+' · '+b.original.details):'')+info('Notes from the index',note)+group+
  (b.plot==='A-08'?info('Additional interment',intermentA08):'')+
  (b.plot==='G-09'?info('Note',noteG09):b.memorial?'':b.separate?info('Memorial','The photograph filed under this plot does not independently identify this person.'):m?.held?(ref?'':info('Memorial','No confirmed inscription is linked to this entry.')):b.plot==='B-23'?'<details><summary>Original field note</summary>'+info('Field note',m.text)+'</details>':b.plot==='D-30'?info('Memorial',noteD30):info('Memorial transcription',readingFor(b.plot)))+
  (b.plot==='H-20'?'<p class="record-body">'+escHtml(noteH20)+'</p>':'')+
@@ -5171,7 +5180,7 @@ function gmapSelect(k,opts){
   if(SURVEY[k])html+=plotLink(k,'Survey: '+SURVEY[k].label+' · View plot ›');
   if(k==='A-08')html+=plotLink(k,'May Gwendoline Collier · Ashes · d. 2009');
   if(people.length){
-    html+='<p class="plot-names">'+(['E-16','G-14','H-01','H-07'].includes(k)?'Names on the memorial':'Index entries')+'</p><ul class="gmap__pop-list">'+people.map(b=>
+    html+='<p class="plot-names">'+(['E-16','G-14','H-01','H-07','I-22','I-37','I-39'].includes(k)?'Names on the memorial':'Index entries')+'</p><ul class="gmap__pop-list">'+people.map(b=>
       '<li><button type="button" onclick="openBio('+b.id+')"><span class="gmap__pop-name">'+displayNameNatural(b)+'</span>'
       +'<span class="gmap__pop-meta">'+burialYears(b)+(p.more?' &middot; '+b.plot:'')+'</span></button></li>').join("")+'</ul>';
   } else {
