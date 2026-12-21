@@ -4219,7 +4219,7 @@ for(const [k,text] of Object.entries(rowEReadings)){
   MEMORIALS[k]={...MEMORIALS[k],text,images:[{f:'headstone-'+k+'.jpg',c:k}]};
 }
 // Apply corrections to the displayed register only, keeping the source index intact.
-const withdrawnEntries=new Set([10468,10149,10190,10064,10802]);
+const withdrawnEntries=new Set([10468,10149,10190,10064,10802,10567,10877]);
 BURIALS.splice(0,BURIALS.length,...sourceIndex.filter(b=>!withdrawnEntries.has(b.id)));
 const noteG07='NOTE: Evan J. WILLIAMS is not buried here but in South Africa where he died during service in the 2nd Boer War';
 const noteG09="G 09 Large stone ledger aligned with path from entrance gate\n\nThis large slab obviously had an important function.\nIt seems likely that it covers one or more burials in the plot beneath.\nIt could, in addition, have been the base for a chest tomb. The disassembled components of the tomb of Saron’s first minister Rev David Thomas (d.06/10/1843) were discovered nearby and were erected on the adjacent plot G 08. This could have been an error.\nReference to the tythe map (produced after 1838) suggests that the positions of one or both of plots G 08 and G 09 may originally have been within the first Saron chapel building. Following the death of Rev Thomas the Welsh journal Diwygiwr (Reformer) published the following on page 29 of the 01 November 1843 edition:-\n“As the last sign of respect that could be shown to his mortal part, the church insisted on making a grave for him in the oratory, in Troedyrhiw chapel.”";
@@ -4274,6 +4274,7 @@ BURIALS.forEach((b,i)=>{
   if(k==='D-26'||k==='F-22'||rowEReadings[k]||suppliedGH[k])BURIALS[i]={...BURIALS[i],photo:'headstone-'+k+'.jpg'};
 });
 const surveyUpdates = {
+  'K-01':{note:'The headstone names the Thompson family.'},
   'I-22':{label:'5 burials'},
   'I-38':{note:''},
   'I-39':{note:''},
